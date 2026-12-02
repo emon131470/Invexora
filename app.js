@@ -1829,9 +1829,30 @@
     }
 
 
+    /* signed-in visitors see "go to my account" buttons instead of Create Account / Login */
+    function personalizeLoggedIn(profile) {
+
+        var first = (profile && profile.first_name) ? String(profile.first_name).trim().split(/\s+/)[0] : "";
+
+        function set(el, text, href) {
+            if (!el) return;
+            el.removeAttribute("data-cms");      // so the editable-text system does not put the old words back
+            el.textContent = text;
+            if (href) el.setAttribute("href", href);
+        }
+
+        set(document.querySelector('[data-cms="home_label"]'), first ? "WELCOME BACK, " + first.toUpperCase() : "WELCOME BACK");
+        set(document.querySelector('[data-cms="home_btn1"]'), "Go to Dashboard", "dashboard.html");
+        set(document.querySelector('[data-cms="home_btn2"]'), "View Plans", "plans.html");
+
+        document.querySelectorAll('.center-cta a[href="register.html"]').forEach(function (a) { set(a, "Open my referral code", "dashboard.html#referral"); });
+        document.querySelectorAll('footer a[href="register.html"]').forEach(function (a) { set(a, "Dashboard", "dashboard.html"); });
+        document.querySelectorAll('footer a[href="login.html"]').forEach(function (a) { a.remove(); });
+    }
+
     /* ----- DESIGN: section backgrounds and page blocks (Admin > Backgrounds / Page blocks) ----- */
     root.INV_PAGES   = [["index", "Home page"], ["about", "About page"], ["plans", "Plans page"], ["referral", "Referral page"], ["faq", "FAQ page"], ["contact", "Contact page"], ["privacy", "Privacy Policy page"]];
-    root.INV_TARGETS = {"index": [{"key": "index-1", "label": "Top hero: Invest Today. Build Your Future."}, {"key": "index-2", "label": "How it works: Start In Four Simple Steps"}, {"key": "index-3", "label": "Partners: Our Partner Network"}], "about": [{"key": "about-1", "label": "Top banner: A clear way to learn how investment plans work"}, {"key": "about-2", "label": "Section 2: What we are"}, {"key": "about-3", "label": "Section 3: Everything in one dashboard"}, {"key": "about-4", "label": "Section 4: How we build"}], "plans": [{"key": "plans-1", "label": "Top banner: Choose a plan that fits your goal"}, {"key": "plans-2", "label": "Section 2: Plan cards"}, {"key": "plans-3", "label": "Section 3: From deposit to daily profit"}], "referral": [{"key": "referral-1", "label": "Top banner: Share your code, follow every referral"}, {"key": "referral-2", "label": "Section 2: How referrals work"}], "faq": [{"key": "faq-1", "label": "Top banner: Frequently asked questions"}, {"key": "faq-2", "label": "Section 2: Question list"}], "contact": [{"key": "contact-1", "label": "Top banner: We are here to help"}, {"key": "contact-2", "label": "Section 2: Get in touch"}], "privacy": [{"key": "privacy-1", "label": "Top banner: How we handle your information"}, {"key": "privacy-2", "label": "Section 2: 1. Information we collect"}]};
+    root.INV_TARGETS = {"index": [{"key": "index-1", "label": "Top hero: Invest Today. Build Your Future."}, {"key": "index-2", "label": "How it works: Start In Four Simple Steps"}, {"key": "index-3", "label": "Partners: Our Partner Network"}], "about": [{"key": "about-1", "label": "Top banner: A clear way to learn how investment plans work"}, {"key": "about-2", "label": "Section 2: What we are"}, {"key": "about-3", "label": "Section 3: Everything in one dashboard"}, {"key": "about-4", "label": "Section 4: How we build"}], "plans": [{"key": "plans-1", "label": "Top banner: Choose a plan that fits your goal"}, {"key": "plans-2", "label": "Section 2: Plan cards"}, {"key": "plans-3", "label": "Section 3: From deposit to daily profit"}], "referral": [{"key": "referral-1", "label": "Top banner: Share your code, follow every referral"}, {"key": "referral-2", "label": "Section 2: Three steps to your first referral"}, {"key": "referral-3", "label": "Section 3: Commission by plan"}, {"key": "referral-4", "label": "Section 4: Referral rules"}], "faq": [{"key": "faq-1", "label": "Top banner: Frequently asked questions"}, {"key": "faq-2", "label": "Section 2: Question list"}], "contact": [{"key": "contact-1", "label": "Top banner: We are here to help"}, {"key": "contact-2", "label": "Section 2: Get in touch"}], "privacy": [{"key": "privacy-1", "label": "Top banner: How we handle your information"}, {"key": "privacy-2", "label": "Section 2: 1. Information we collect"}]};
 
     function pageName() {
         var n = (location.pathname.split("/").pop() || "").replace(/\.html$/i, "");
@@ -2215,6 +2236,8 @@
                 nav.innerHTML = '<a href="dashboard.html" class="btn btn-primary">Dashboard</a>';
                 if (tg) nav.appendChild(tg);
             }
+
+            try { personalizeLoggedIn(profile); } catch (e) {}
         }
 
         reveal();
