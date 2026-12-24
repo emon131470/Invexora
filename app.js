@@ -1,5 +1,5 @@
 /* =====================================================
-   INVEXORA (DEMO / SIMULATION) - app.js
+   INVEXORA (real / SIMULATION) - app.js
 
    TWO MODES (automatic):
    1) LOCAL MODE  - works right away, no setup. Data is saved
@@ -931,7 +931,7 @@
 
                 otps[email] = { code: code, expires: Date.now() + 10 * 60000, tries: 0, meta: o.data || {} };
 
-                return { data: { user: null, session: null, demoCode: code }, error: null };
+                return { data: { user: null, session: null, realCode: code }, error: null };
             },
 
             verifyOtp: async function (a) {
@@ -1073,7 +1073,7 @@
     function injectStyles() {
 
         var css =
-            ".demo-banner{background:rgba(255,196,71,.12);color:#ffc447;text-align:center;padding:8px 14px;font:600 12px/1.4 'Inter','Segoe UI',Arial,sans-serif;letter-spacing:.3px;border-bottom:1px solid rgba(255,196,71,.3)}" +
+            ".real-banner{background:rgba(255,196,71,.12);color:#ffc447;text-align:center;padding:8px 14px;font:600 12px/1.4 'Inter','Segoe UI',Arial,sans-serif;letter-spacing:.3px;border-bottom:1px solid rgba(255,196,71,.3)}" +
             ".setup-banner{background:rgba(255,107,107,.12);color:#ff8a8a;text-align:center;padding:12px 14px;font:600 13px/1.5 'Inter','Segoe UI',Arial,sans-serif;border-bottom:1px solid rgba(255,107,107,.3)}" +
 
             ".otp-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}" +
@@ -1081,7 +1081,7 @@
             ".otp-icon{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:rgba(200,255,30,.14);color:#c8ff1e;display:flex;align-items:center;justify-content:center;font-size:26px}" +
             ".otp-box h2{font-family:var(--serif,Georgia,serif);font-size:26px;margin-bottom:8px;font-weight:600}" +
             ".otp-sub{color:#8b94a7;font-size:14px;margin-bottom:18px;line-height:1.5}" +
-            ".otp-demo{margin-bottom:16px;padding:10px 12px;border-radius:10px;background:rgba(255,196,71,.12);color:#ffc447;font-size:13px;font-weight:600;line-height:1.5}" +
+            ".otp-real{margin-bottom:16px;padding:10px 12px;border-radius:10px;background:rgba(255,196,71,.12);color:#ffc447;font-size:13px;font-weight:600;line-height:1.5}" +
             ".otp-input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);font-size:28px;font-weight:700;letter-spacing:10px;text-align:center;outline:none;font-family:inherit;color:#f5f7fb;background:#0b0f19}" +
             ".otp-input:focus{border-color:#c8ff1e;box-shadow:0 0 0 3px rgba(200,255,30,.18)}" +
             ".otp-msg{min-height:22px;margin:12px 0;font-size:13px;font-weight:600}" +
@@ -1111,7 +1111,7 @@
 
     /* ---------- OTP popup ---------- */
 
-    // opts: { email, demoCode, send: () => Promise<{ok,error,demoCode}>, verify: (code) => Promise<{ok,error}> }
+    // opts: { email, realCode, send: () => Promise<{ok,error,realCode}>, verify: (code) => Promise<{ok,error}> }
     function showOtpModal(opts) {
 
         return new Promise(function (resolve) {
@@ -1124,7 +1124,7 @@
                     '<div class="otp-icon">✉</div>' +
                     '<h2 id="otpTitle">Verify your email</h2>' +
                     '<p class="otp-sub"></p>' +
-                    '<div class="otp-demo" hidden></div>' +
+                    '<div class="otp-real" hidden></div>' +
                     '<form class="otp-form" novalidate>' +
                         '<input class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="------" aria-label="Verification code">' +
                         '<p class="otp-msg" role="alert"></p>' +
@@ -1139,7 +1139,7 @@
             document.body.appendChild(overlay);
 
             var sub    = overlay.querySelector(".otp-sub");
-            var demo   = overlay.querySelector(".otp-demo");
+            var real   = overlay.querySelector(".otp-real");
             var form   = overlay.querySelector(".otp-form");
             var input  = overlay.querySelector(".otp-input");
             var msg    = overlay.querySelector(".otp-msg");
@@ -1148,13 +1148,13 @@
             var cancel = overlay.querySelector(".otp-cancel");
             var timer  = null;
 
-            function setDemo(code) {
+            function setreal(code) {
                 if (code) {
-                    demo.hidden = false;
-                    demo.textContent = "LOCAL DEMO MODE: no email is sent. Your code is " + code;
+                    real.hidden = false;
+                    real.textContent = "LOCAL real MODE: no email is sent. Your code is " + code;
                     sub.innerHTML = "Enter the code below for <b>" + esc(maskEmail(opts.email)) + "</b>.";
                 } else {
-                    demo.hidden = true;
+                    real.hidden = true;
                     sub.innerHTML = "We sent a code to <b>" + esc(maskEmail(opts.email)) + "</b>. Enter it below. Check your spam folder too.";
                 }
             }
@@ -1237,14 +1237,14 @@
                     return;
                 }
 
-                setDemo(r.demoCode);
+                setreal(r.realCode);
                 setMsg("A new code was sent.", true);
                 cooldown();
             });
 
             cancel.addEventListener("click", function () { close(false); });
 
-            setDemo(opts.demoCode);
+            setreal(opts.realCode);
             cooldown();
             input.focus();
         });
@@ -1361,7 +1361,7 @@
             var r = await sb.auth.signInWithOtp({ email: email, options: opts });
             return r.error
                 ? { ok: false, error: friendly(r.error) }
-                : { ok: true, demoCode: r.data && r.data.demoCode };
+                : { ok: true, realCode: r.data && r.data.realCode };
         }
 
         var first;
@@ -1371,7 +1371,7 @@
 
         var verified = await showOtpModal({
             email: email,
-            demoCode: first.demoCode,
+            realCode: first.realCode,
             send: send,
             verify: async function (code) {
                 var r = await sb.auth.verifyOtp({ email: email, token: code, type: "email" });
@@ -1751,7 +1751,7 @@
        EDITABLE CONTENT + BANNERS  (managed from the admin panel)
        ===================================================== */
 
-    var CMS_CONFIG = {"groups": [{"title": "Home page", "fields": [{"key": "home_label", "label": "Small label above the title", "type": "text", "def": "SMART INVESTMENT • BRIGHTER FUTURE"}, {"key": "home_title_1", "label": "Title, first line", "type": "text", "def": "Invest Today."}, {"key": "home_title_2", "label": "Title, second line (highlighted)", "type": "text", "def": "Build Your Future."}, {"key": "home_text", "label": "Intro paragraph", "type": "textarea", "def": "Explore structured investment plans and manage your financial journey through one simple platform."}, {"key": "home_btn1", "label": "Main button text", "type": "text", "def": "Create Account"}, {"key": "home_btn2", "label": "Second button text", "type": "text", "def": "Login"}]}, {"title": "How it works (home page)", "fields": [{"key": "steps_title", "label": "Section title", "type": "text", "def": "Start In Four Simple Steps"}, {"key": "step1_title", "label": "Step 1 title", "type": "text", "def": "Create Account"}, {"key": "step1_text", "label": "Step 1 text", "type": "textarea", "def": "Register with your basic details and verify your email with a one-time code."}, {"key": "step2_title", "label": "Step 2 title", "type": "text", "def": "Choose A Plan"}, {"key": "step2_text", "label": "Step 2 text", "type": "textarea", "def": "Review the available plans, compare duration and rates, then pick the one that fits."}, {"key": "step3_title", "label": "Step 3 title", "type": "text", "def": "Submit Deposit"}, {"key": "step3_text", "label": "Step 3 text", "type": "textarea", "def": "Enter a (virtual) amount and payment method. An admin reviews and approves your request."}, {"key": "step4_title", "label": "Step 4 title", "type": "text", "def": "Track & Withdraw"}, {"key": "step4_text", "label": "Step 4 text", "type": "textarea", "def": "Follow daily progress in your dashboard and request a (virtual) withdrawal any time."}]}, {"title": "About page", "fields": [{"key": "about_label", "label": "Small label", "type": "text", "def": "ABOUT INVEXORA"}, {"key": "about_title", "label": "Page title", "type": "text", "def": "A clear way to learn how investment plans work"}, {"key": "about_text", "label": "Intro text", "type": "textarea", "def": "INVEXORA is an investment platform that allows you to oversee the entire investment process—from sign-up all the way to fund withdrawal."}, {"key": "about_what_title", "label": "\"What we are\" title", "type": "text", "def": "What we are"}, {"key": "about_what_text", "label": "\"What we are\" paragraph", "type": "textarea", "def": "INVEXORA simulates the journey of an investment platform: choosing a plan, submitting a deposit, admin approval, daily profit tracking, referrals and withdrawals."}]}, {"title": "Plans page", "fields": [{"key": "plans_label", "label": "Small label", "type": "text", "def": "INVESTMENT PLANS"}, {"key": "plans_title", "label": "Page title", "type": "text", "def": "Choose a plan that fits your goal"}, {"key": "plans_text", "label": "Intro text", "type": "textarea", "def": "Compare the simulated plans below. Rates and durations are set by the platform and shown before you submit any deposit."}]}, {"title": "Referral page", "fields": [{"key": "referral_label", "label": "Small label", "type": "text", "def": "REFERRAL PROGRAM"}, {"key": "referral_title", "label": "Page title", "type": "text", "def": "Share your code, follow every referral"}, {"key": "referral_text", "label": "Intro text", "type": "textarea", "def": "Invite friends with your personal referral code. When a referred user's deposit is approved, a commission is added to your balance."}]}, {"title": "FAQ page", "fields": [{"key": "faq_label", "label": "Small label", "type": "text", "def": "FAQ"}, {"key": "faq_title", "label": "Page title", "type": "text", "def": "Frequently asked questions"}, {"key": "faq_text", "label": "Intro text", "type": "textarea", "def": "Quick answers about accounts, plans, deposits, withdrawals and referrals."}]}, {"title": "Contact page", "fields": [{"key": "contact_label", "label": "Small label", "type": "text", "def": "CONTACT"}, {"key": "contact_title", "label": "Page title", "type": "text", "def": "We are here to help"}, {"key": "contact_text", "label": "Intro text", "type": "textarea", "def": "Send us a message about your account, plans or anything on the site. We reply by email."}, {"key": "contact_email", "label": "Support email address (shown on the page and used by the form)", "type": "text", "def": "support@yourdomain.com"}, {"key": "contact_hours", "label": "Response time text", "type": "text", "def": "We aim to reply within one to two working days."}]}, {"title": "Privacy Policy page", "fields": [{"key": "privacy_label", "label": "Small label", "type": "text", "def": "PRIVACY POLICY"}, {"key": "privacy_title", "label": "Page title", "type": "text", "def": "How we handle your information"}, {"key": "privacy_text", "label": "Intro text", "type": "textarea", "def": "A plain-language explanation of what we collect, why we collect it and the choices you have."}]}, {"title": "Footer (all pages)", "fields": [{"key": "footer_tagline", "label": "Footer tagline", "type": "text", "def": "Smart tools for managing your investment journey."}]}], "faq": [{"q": "What is INVEXORA?", "a": "INVEXORA is a demo platform that simulates an investment website. You can register, choose a plan, submit a deposit, track daily profit, refer friends and request withdrawals, all with virtual balances."}, {"q": "Is real money involved?", "a": "No. All balances, profits and commissions are virtual. The site does not accept, hold or send real money."}, {"q": "How do I create an account?", "a": "Click Register, enter your name, email and phone, then type the one-time code sent to your email. Your account is ready right after verification."}, {"q": "How does login work?", "a": "Enter your email on the Login page. We send a one-time code to that address. Enter the code to sign in. There is no password to remember."}, {"q": "I did not receive my code. What should I do?", "a": "Check your spam folder, wait a minute and use Resend code. Make sure you typed the email correctly. Requesting too many codes in a short time can temporarily block new ones."}, {"q": "How do deposits work?", "a": "Choose a plan, enter an amount inside its range, pick a payment method and submit. An administrator reviews the request. When it is approved, your plan starts."}, {"q": "When is daily profit added?", "a": "After approval, the plan's daily rate is added to your balance once per day until the plan ends. You can follow each day in My Investments."}, {"q": "How do I withdraw?", "a": "Open the Withdraw tab in your dashboard, enter an amount up to your available balance (above the minimum) and submit. An administrator reviews the request."}, {"q": "How does the referral program work?", "a": "Share your code or link. When someone registers with it and their deposit is approved, a commission for that plan is added to your balance."}, {"q": "Can I change the plan after I start?", "a": "A running plan keeps its original terms. You can start another plan by submitting a new deposit."}, {"q": "Where can I get help?", "a": "Use the Contact page and we will reply by email."}]};
+    var CMS_CONFIG = {"groups": [{"title": "Home page", "fields": [{"key": "home_label", "label": "Small label above the title", "type": "text", "def": "SMART INVESTMENT • BRIGHTER FUTURE"}, {"key": "home_title_1", "label": "Title, first line", "type": "text", "def": "Invest Today."}, {"key": "home_title_2", "label": "Title, second line (highlighted)", "type": "text", "def": "Build Your Future."}, {"key": "home_text", "label": "Intro paragraph", "type": "textarea", "def": "Explore structured investment plans and manage your financial journey through one simple platform."}, {"key": "home_btn1", "label": "Main button text", "type": "text", "def": "Create Account"}, {"key": "home_btn2", "label": "Second button text", "type": "text", "def": "Login"}]}, {"title": "How it works (home page)", "fields": [{"key": "steps_title", "label": "Section title", "type": "text", "def": "Start In Four Simple Steps"}, {"key": "step1_title", "label": "Step 1 title", "type": "text", "def": "Create Account"}, {"key": "step1_text", "label": "Step 1 text", "type": "textarea", "def": "Register with your basic details and verify your email with a one-time code."}, {"key": "step2_title", "label": "Step 2 title", "type": "text", "def": "Choose A Plan"}, {"key": "step2_text", "label": "Step 2 text", "type": "textarea", "def": "Review the available plans, compare duration and rates, then pick the one that fits."}, {"key": "step3_title", "label": "Step 3 title", "type": "text", "def": "Submit Deposit"}, {"key": "step3_text", "label": "Step 3 text", "type": "textarea", "def": "Enter a (virtual) amount and payment method. An admin reviews and approves your request."}, {"key": "step4_title", "label": "Step 4 title", "type": "text", "def": "Track & Withdraw"}, {"key": "step4_text", "label": "Step 4 text", "type": "textarea", "def": "Follow daily progress in your dashboard and request a (virtual) withdrawal any time."}]}, {"title": "About page", "fields": [{"key": "about_label", "label": "Small label", "type": "text", "def": "ABOUT INVEXORA"}, {"key": "about_title", "label": "Page title", "type": "text", "def": "A clear way to learn how investment plans work"}, {"key": "about_text", "label": "Intro text", "type": "textarea", "def": "INVEXORA is an investment platform that allows you to oversee the entire investment process—from sign-up all the way to fund withdrawal."}, {"key": "about_what_title", "label": "\"What we are\" title", "type": "text", "def": "What we are"}, {"key": "about_what_text", "label": "\"What we are\" paragraph", "type": "textarea", "def": "INVEXORA simulates the journey of an investment platform: choosing a plan, submitting a deposit, admin approval, daily profit tracking, referrals and withdrawals."}]}, {"title": "Plans page", "fields": [{"key": "plans_label", "label": "Small label", "type": "text", "def": "INVESTMENT PLANS"}, {"key": "plans_title", "label": "Page title", "type": "text", "def": "Choose a plan that fits your goal"}, {"key": "plans_text", "label": "Intro text", "type": "textarea", "def": "Compare the simulated plans below. Rates and durations are set by the platform and shown before you submit any deposit."}]}, {"title": "Referral page", "fields": [{"key": "referral_label", "label": "Small label", "type": "text", "def": "REFERRAL PROGRAM"}, {"key": "referral_title", "label": "Page title", "type": "text", "def": "Share your code, follow every referral"}, {"key": "referral_text", "label": "Intro text", "type": "textarea", "def": "Invite friends with your personal referral code. When a referred user's deposit is approved, a commission is added to your balance."}]}, {"title": "FAQ page", "fields": [{"key": "faq_label", "label": "Small label", "type": "text", "def": "FAQ"}, {"key": "faq_title", "label": "Page title", "type": "text", "def": "Frequently asked questions"}, {"key": "faq_text", "label": "Intro text", "type": "textarea", "def": "Quick answers about accounts, plans, deposits, withdrawals and referrals."}]}, {"title": "Contact page", "fields": [{"key": "contact_label", "label": "Small label", "type": "text", "def": "CONTACT"}, {"key": "contact_title", "label": "Page title", "type": "text", "def": "We are here to help"}, {"key": "contact_text", "label": "Intro text", "type": "textarea", "def": "Send us a message about your account, plans or anything on the site. We reply by email."}, {"key": "contact_email", "label": "Support email address (shown on the page and used by the form)", "type": "text", "def": "support@yourdomain.com"}, {"key": "contact_hours", "label": "Response time text", "type": "text", "def": "We aim to reply within one to two working days."}]}, {"title": "Privacy Policy page", "fields": [{"key": "privacy_label", "label": "Small label", "type": "text", "def": "PRIVACY POLICY"}, {"key": "privacy_title", "label": "Page title", "type": "text", "def": "How we handle your information"}, {"key": "privacy_text", "label": "Intro text", "type": "textarea", "def": "A plain-language explanation of what we collect, why we collect it and the choices you have."}]}, {"title": "Footer (all pages)", "fields": [{"key": "footer_tagline", "label": "Footer tagline", "type": "text", "def": "Smart tools for managing your investment journey."}]}], "faq": [{"q": "What is INVEXORA?", "a": "INVEXORA is a real platform that simulates an investment website. You can register, choose a plan, submit a deposit, track daily profit, refer friends and request withdrawals, all with virtual balances."}, {"q": "Is real money involved?", "a": "No. All balances, profits and commissions are virtual. The site does not accept, hold or send real money."}, {"q": "How do I create an account?", "a": "Click Register, enter your name, email and phone, then type the one-time code sent to your email. Your account is ready right after verification."}, {"q": "How does login work?", "a": "Enter your email on the Login page. We send a one-time code to that address. Enter the code to sign in. There is no password to remember."}, {"q": "I did not receive my code. What should I do?", "a": "Check your spam folder, wait a minute and use Resend code. Make sure you typed the email correctly. Requesting too many codes in a short time can temporarily block new ones."}, {"q": "How do deposits work?", "a": "Choose a plan, enter an amount inside its range, pick a payment method and submit. An administrator reviews the request. When it is approved, your plan starts."}, {"q": "When is daily profit added?", "a": "After approval, the plan's daily rate is added to your balance once per day until the plan ends. You can follow each day in My Investments."}, {"q": "How do I withdraw?", "a": "Open the Withdraw tab in your dashboard, enter an amount up to your available balance (above the minimum) and submit. An administrator reviews the request."}, {"q": "How does the referral program work?", "a": "Share your code or link. When someone registers with it and their deposit is approved, a commission for that plan is added to your balance."}, {"q": "Can I change the plan after I start?", "a": "A running plan keeps its original terms. You can start another plan by submitting a new deposit."}, {"q": "Where can I get help?", "a": "Use the Contact page and we will reply by email."}]};
     root.INV_CMS = CMS_CONFIG;
 
     function safeUrl(u) {
@@ -2187,9 +2187,9 @@
 
     addBanner(
         useSupabase
-            ? "DEMO / SIMULATION: all balances are virtual. No real money is accepted or paid."
-            : "DEMO / SIMULATION (local mode): all balances are virtual and saved only in this browser. No real money.",
-        "demo-banner"
+            ? "real / SIMULATION: all balances are virtual. No real money is accepted or paid."
+            : "real / SIMULATION (local mode): all balances are virtual and saved only in this browser. No real money.",
+        "real-banner"
     );
 
     if (needLogin) document.documentElement.style.visibility = "hidden";
